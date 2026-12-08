@@ -1,0 +1,4 @@
+# Papan uji DevKitC yang diberi daya dari port USB laptop: daya pancar Wi-Fi dibatasi karena
+# lonjakan arus radio memicu brownout (terukur 25 Okt 2026). Bukan untuk unit lapangan.
+# Pakai: hapus build/sdkconfig, lalu idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.papanuji" build
+CONFIG_AEGIS_WIFI_TX_QDBM=44

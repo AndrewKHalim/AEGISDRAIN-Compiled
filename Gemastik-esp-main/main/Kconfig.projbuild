@@ -1,0 +1,187 @@
+menu "AEGIS Drain"
+
+    config AEGIS_HAL_SIMULASI
+        bool "Pakai sensor & aktuator SIMULASI"
+        default y
+        help
+            Ya: pembacaan sensor dan rake berasal dari model simulasi (hal_sim.c) — untuk menguji
+            firmware di papan tanpa sensor. Data ditandai simulated:true.
+            Tidak: memakai hal_hw.c, yang harus diisi tim hardware sesuai rangkaian nyata.
+
+    config AEGIS_SIM_SKALA_PERSEN
+        int "Skala muka air simulasi (%)"
+        depends on AEGIS_HAL_SIMULASI
+        range 5 100
+        default 100
+        help
+            Muka air hulu/hilir dan Δh simulasi dikalikan nilai ini. 100 = saluran berukuran penuh
+            (muka air simulasi hingga ±40 cm). Model rake 1:10 di U-ditch setinggi 6 cm memakai 15
+            (sdkconfig.model110). Dinamika sampah dan waktu skenario tidak berubah — hanya angka muka air.
+
+    config AEGIS_SIM_TINGGI_SALURAN_MM
+        int "Tinggi saluran simulasi (mm, 0 = tanpa batas)"
+        depends on AEGIS_HAL_SIMULASI
+        default 0
+        help
+            Muka air simulasi tidak melebihi tinggi dinding saluran (air meluap di atasnya).
+
+    menu "Servo rake (SG90)"
+
+        config AEGIS_SERVO_RAKE
+            bool "Gerakkan servo rake sungguhan"
+            default y
+            help
+                Servo posisi SG90 lewat PWM 50 Hz. Dipakai HAL nyata (siklus & bypass) dan HAL simulasi
+                (servo mengikuti rake virtual). Daya servo WAJIB dari catu 5 V terpisah dengan GND bersama;
+                jangan dari pin 5V/3V3 ESP.
+
+        config AEGIS_SERVO_GPIO
+            int "Pin sinyal servo"
+            depends on AEGIS_SERVO_RAKE
+            default 10
+            help
+                GPIO 10 dipilih karena bebas: bukan pin strapping (0/3/45/46), USB (19/20), flash (26–32),
+                PSRAM oktal N16R8 (35–37), UART0 (43/44), LED RGB, maupun pin sensor (4–9).
+
+        config AEGIS_SERVO_MIN_US
+            int "Lebar pulsa untuk 0° (µs)"
+            depends on AEGIS_SERVO_RAKE
+            default 500
+
+        config AEGIS_SERVO_MAX_US
+            int "Lebar pulsa untuk 180° (µs)"
+            depends on AEGIS_SERVO_RAKE
+            default 2400
+            help
+                500–2400 µs adalah rentang yang umum dipakai untuk SG90 0–180°; sebagian lembar data SG90
+                menyebut 1–2 ms untuk ±90°. Bila servo berdengung di ujung atau tidak mencapai 0°/180°,
+                sempitkan rentang ini.
+
+        config AEGIS_SERVO_ANGLE_DIAM
+            int "Sudut rake diam (°)"
+            depends on AEGIS_SERVO_RAKE
+            range 0 180
+            default 180
+            help
+                Pada pemasangan servo di model rake tim, posisi diam = 180° dan terangkat = 0°
+                (dibalik 29 Okt setelah dicoba di rangkaian).
+
+        config AEGIS_SERVO_ANGLE_ANGKAT
+            int "Sudut rake terangkat — siklus & bypass (°)"
+            depends on AEGIS_SERVO_RAKE
+            range 0 180
+            default 0
+
+        config AEGIS_SERVO_MOVE_MS
+            int "Waktu tempuh servo antara diam dan angkat (ms)"
+            depends on AEGIS_SERVO_RAKE
+            default 500
+            help
+                Satu siklus = tempuh naik + tahan + tempuh turun. Berlaku untuk HAL nyata dan juga menentukan
+                lama siklus rake virtual di HAL simulasi (bawaan simulator 15 dtk terasa terlalu lama saat demo).
+
+        config AEGIS_SERVO_HOLD_MS
+            int "Lama rake tertahan di atas pada satu siklus (ms)"
+            depends on AEGIS_SERVO_RAKE
+            default 1500
+
+    endmenu
+
+    menu "Perangkat keras nyata (hal_hw.c)"
+        depends on !AEGIS_HAL_SIMULASI
+
+        comment "Pin bawaan dari rangkaian tim (sketsa PlatformIO Andrew, 29 Okt 2026)"
+
+        config AEGIS_HW_US_UP_TRIG
+            int "JSN-SR04T hulu — pin TRIG"
+            default 4
+            help
+                Bawaan = sensor ultrasonik 1 di rangkaian tim. Pemetaan sensor 1 = HULU belum
+                dikonfirmasi; tukar pin hulu/hilir bila pemasangannya terbalik.
+
+        config AEGIS_HW_US_UP_ECHO
+            int "JSN-SR04T hulu — pin ECHO"
+            default 5
+            help
+                GPIO ESP32-S3 bekerja pada 3,3 V. Bila sensor diberi catu 5 V, turunkan level sinyal
+                ECHO sesuai lembar data sebelum masuk ke pin ini.
+
+        config AEGIS_HW_US_DN_TRIG
+            int "JSN-SR04T hilir — pin TRIG"
+            default 6
+
+        config AEGIS_HW_US_DN_ECHO
+            int "JSN-SR04T hilir — pin ECHO"
+            default 7
+
+        config AEGIS_HW_US_TIMEOUT_US
+            int "Batas tunggu pulsa ECHO (µs)"
+            default 30000
+            help
+                Pulsa lebih panjang dianggap tidak ada pantulan. 30000 µs ≈ 5 m pulang-pergi.
+
+        config AEGIS_HW_I2C_SDA
+            int "VL53L0X — pin SDA"
+            default 8
+
+        config AEGIS_HW_I2C_SCL
+            int "VL53L0X — pin SCL"
+            default 9
+
+        config AEGIS_HW_LEVEL_TOL_MM
+            int "Toleransi bacaan di bawah dasar saluran (mm)"
+            default 20
+            help
+                Jarak ultrasonik yang sedikit melebihi tinggi sensor (derau saat saluran kering)
+                dibaca sebagai muka air 0. Selisih yang lebih besar dianggap bacaan gagal.
+
+        config AEGIS_HW_RAW_LOG_S
+            int "Interval log jarak mentah untuk kalibrasi (detik, 0 = mati)"
+            default 5
+
+    endmenu
+
+    config AEGIS_DEVICE_ID_DEFAULT
+        string "ID perangkat bawaan (bila NVS belum diprovisi)"
+        default "AEGIS-05"
+
+    config AEGIS_THRESHOLD_MM
+        int "Ambang operasi Δh bawaan (mm)"
+        default 50
+        help
+            Dipakai sampai diubah lewat perintah set_config dari dashboard (tersimpan di NVS).
+
+    config AEGIS_CRITICAL_MM
+        int "Ambang kritis Δh bawaan (mm)"
+        default 120
+
+    config AEGIS_FILL_FULL_PCT
+        int "Kepenuhan kontainer yang memicu container_full (%)"
+        default 90
+        range 50 100
+
+    config AEGIS_PREVENTIVE_MIN
+        int "Interval siklus preventif terjadwal (menit, 0 = nonaktif)"
+        default 0
+
+    config AEGIS_WIFI_TX_QDBM
+        int "Batas daya pancar Wi-Fi (satuan 0,25 dBm; 0 = bawaan ESP-IDF)"
+        default 0
+        range 0 84
+        help
+            Lonjakan arus saat radio memancar dapat memicu brownout bila papan diberi daya dari port
+            USB yang lemah. Menurunkan daya pancar mengurangi lonjakan itu dengan mengorbankan jangkauan.
+            Contoh: 44 = 11 dBm. Unit lapangan sebaiknya memakai catu daya yang memadai, bukan batas ini.
+
+    config AEGIS_NTP_SERVER
+        string "Server NTP"
+        default "pool.ntp.org"
+
+    config AEGIS_CMD_MAX_AGE_S
+        int "Umur maksimum perintah sebelum ditolak sebagai kedaluwarsa (detik)"
+        default 600
+        help
+            Sesi MQTT persisten menyimpan perintah selama unit offline. Perintah lama (mis. reboot
+            yang dikirim berjam-jam lalu) ditolak agar tidak dieksekusi di luar konteks.
+
+endmenu

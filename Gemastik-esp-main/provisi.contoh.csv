@@ -1,0 +1,23 @@
+key,type,encoding,value
+aegis,namespace,,
+# Salin menjadi provisi.local.csv (tidak masuk git), isi sendiri, lalu: python provisi.py --port COMx
+# Nilai yang memuat koma atau tanda kutip dibungkus tanda kutip ganda, mis. "sandi,ku"
+device_id,data,string,AEGIS-05
+wifi_ssid,data,string,NAMA-WIFI-2.4GHz
+wifi_pass,data,string,KATA-SANDI-WIFI
+mqtt_uri,data,string,mqtt://192.168.1.20:1883
+# Opsional, mode aman broker (MQTT_AUTH=true): kata sandi perangkat dari tim platform
+# mqtt_pass,data,string,KATA-SANDI-PERANGKAT
+# Opsional, TLS (mqtt_uri diawali mqtts:// port 8883): CA broker
+# mqtt_ca,file,string,../../mosquitto/certs/ca.crt
+# Opsional: ambang awal dalam 0,01 cm (500 = 5,00 cm); bila tidak ada dipakai nilai menuconfig
+# thr_x100,data,i32,500
+# crit_x100,data,i32,1200
+# Kalibrasi sensor nyata (HAL perangkat nyata, satuan mm). Ukur di lokasi pemasangan; sebelum diisi,
+# pembacaan dilaporkan gagal dan jarak mentah dicetak ke log serial tiap 5 detik sebagai bahan ukur.
+#   us_up_h_mm / us_dn_h_mm: jarak muka sensor JSN-SR04T ke dasar saluran (hulu / hilir)
+#   fill_empty_mm / fill_full_mm: jarak VL53L0X ke isi kontainer saat kosong / saat penuh
+# us_up_h_mm,data,i32,0
+# us_dn_h_mm,data,i32,0
+# fill_empty_mm,data,i32,0
+# fill_full_mm,data,i32,0

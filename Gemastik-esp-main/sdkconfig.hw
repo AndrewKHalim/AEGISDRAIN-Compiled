@@ -1,0 +1,2 @@
+# Varian HAL perangkat nyata (hal_hw.c). Pakai: idf.py -B build_hw -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.hw" build
+CONFIG_AEGIS_HAL_SIMULASI=n

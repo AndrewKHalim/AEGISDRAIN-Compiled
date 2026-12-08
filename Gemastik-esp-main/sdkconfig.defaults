@@ -1,0 +1,13 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+# MQTT 3.1.1, sesi persisten diatur di kode (clean_session=false)
+CONFIG_MQTT_PROTOCOL_311=y
+# Mesin keadaan & penyangga butuh waktu nyata untuk stempel `ts`
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+# Setelah reset brownout, PHY menurunkan daya pancar agar unit tetap berjalan (fitur ESP-IDF)
+CONFIG_ESP_PHY_REDUCE_TX_POWER=y

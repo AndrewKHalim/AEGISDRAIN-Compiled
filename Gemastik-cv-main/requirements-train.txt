@@ -1,0 +1,12 @@
+# Dependensi pelatihan dan evaluasi (versi terverifikasi 23 Okt 2026, Python 3.13, CPU).
+# PyTorch CPU dipasang dari indeks resmi:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+ultralytics==8.4.184
+onnx
+onnxruntime==1.31.0
+onnxslim
+pytest
+httpx
+fastapi==0.115.6
+python-multipart==0.0.20

@@ -1,0 +1,16 @@
+{
+  "name": "AEGIS Drain — Petugas",
+  "short_name": "AEGIS Drain",
+  "description": "Kartu tugas, peta titik rawan, dan status perangkat AEGIS Drain untuk petugas lapangan.",
+  "lang": "id",
+  "start_url": "/petugas",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F9FA",
+  "theme_color": "#1B3B5A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

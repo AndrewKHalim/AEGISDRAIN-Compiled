@@ -1,0 +1,7 @@
+# Demo model rake 1:10 di U-ditch setinggi 6 cm (29 Okt 2026): muka air simulasi diskalakan 15 % agar
+# berada di dalam saluran 6 cm, dan ambang Δh bawaan ikut diskalakan (5/12 cm × 15 % ≈ 0,8/1,8 cm).
+# Pakai: idf.py -B build -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.papanuji;sdkconfig.model110" build
+CONFIG_AEGIS_SIM_SKALA_PERSEN=15
+CONFIG_AEGIS_SIM_TINGGI_SALURAN_MM=60
+CONFIG_AEGIS_THRESHOLD_MM=8
+CONFIG_AEGIS_CRITICAL_MM=18

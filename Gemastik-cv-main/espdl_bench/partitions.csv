@@ -1,0 +1,8 @@
+# Flash 16 MB (ESP32-S3-DevKitC-1 N16R8). Satu partisi data per model .espdl.
+# Name,     Type, SubType, Offset,   Size
+nvs,        data, nvs,     0x9000,   0x6000
+factory,    app,  factory, 0x10000,  0x200000
+mnv3s_i8,   data, spiffs,  ,         0x1C0000
+mnv2_i8,    data, spiffs,  ,         0x280000
+mnv3s_i16,  data, spiffs,  ,         0x380000
+mnv2_i16,   data, spiffs,  ,         0x500000

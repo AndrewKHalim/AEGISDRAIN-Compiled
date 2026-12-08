@@ -1,0 +1,10 @@
+build/
+build_*/
+test_app/build/
+managed_components/
+sdkconfig
+sdkconfig.old
+# Data provisi per unit berisi kata sandi Wi-Fi & broker — jangan pernah masuk git
+provisi.local.csv
+*.bin
+
